@@ -1,0 +1,16 @@
+# Normalise everything to LF inside the repo. The site is served by Linux
+# machines, and mixed line endings create noisy diffs where nothing changed.
+* text=auto eol=lf
+
+# Binary files must NEVER be line-ending converted. Git guessed that
+# resume.pdf was text, and a checkout on Windows would have rewritten its
+# bytes and corrupted the file.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
