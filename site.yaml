@@ -1,0 +1,87 @@
+# ============================================================
+# Site-wide settings. Edit this file, run build.py, done.
+# Nothing here is secret: it all ends up in public HTML.
+# ============================================================
+
+handle: evlion48
+title: evlion48
+role: "Infrastructure security: Active Directory and Azure/Entra"
+
+# Your custom domain, no protocol, no trailing slash.
+# Used for canonical URLs, RSS, sitemap and the CNAME file GitHub Pages needs.
+domain: mkawasmi.com
+
+# GitHub username, used for the www CNAME target in the deploy notes.
+github_user: evlion48
+
+# The name the CV is saved as when someone clicks download.
+# The file itself always lives at static/resume.pdf and is always
+# served from /resume.pdf, so saved links never break.
+cv_filename: "mohammed-kawasmi-cv.pdf"
+
+description: >-
+  evlion48: internal penetration tester focused on Active Directory and
+  Azure/Entra. CTF writeups, machine walkthroughs, research and certifications.
+
+headline: "I break Active Directory, then write down exactly how."
+lede: >-
+  Cybersecurity student at HTU, working offensive security. Mostly
+  infrastructure, plus CTFs when there is time.
+
+# ---------- navigation (order matters) ----------
+nav:
+  - { path: "/",          label: "~/" }
+  - { path: "/blog/",     label: "~/blog" }
+  - { path: "/writeups/", label: "~/writeups" }
+  - { path: "/notes/",    label: "~/notes" }
+  - { path: "/certs/",    label: "~/certs" }
+  - { path: "/recents/",  label: "~/recents" }
+  - { path: "/about/",    label: "~/about" }
+
+# ---------- landing page proof tiles (keep it to 3) ----------
+proof:
+  - label: "top certification"
+    value: "CRTE"
+    note: "/ Altered Security"
+    text: "Certified Red Team Expert. Advanced Windows red teaming, verified on the certs page."
+    href: "/certs/"
+  - label: "best ctf result"
+    value: "Top 10%"
+    note: "/ ExampleCTF 2026"
+    text: "Placings, team history and milestones live on the recents timeline."
+    href: "/recents/"
+  - label: "latest writeup"
+    value: "auto"          # "auto" = newest published writeup, filled by build.py
+    note: ""
+    text: "Freshest solve, straight from the writeups collection."
+    href: "/writeups/"
+
+# ---------- focus cards on the landing page ----------
+focus:
+  - title: "Active Directory"
+    text: >-
+      Kerberoasting, AS-REP roasting, delegation abuse, ACL paths, ADCS
+      misconfigurations, trust attacks, domain dominance and persistence.
+    badges: [kerberos, bloodhound, adcs, dcsync]
+  - title: "Azure / Entra ID"
+    text: >-
+      Tenant enumeration, consent and app registration abuse, managed identity
+      pivots, hybrid identity attack paths between on-prem AD and the cloud.
+    badges: [entra, "graph api", hybrid]
+
+# ---------- contact / socials ----------
+# email is split in two so it is never a plain mailto string in the HTML.
+email_user: mohkawasmi2006
+email_domain: gmail.com
+open_to: "Open to internal pentest work, contract or full time. Also happy to talk CTF teams, lab builds and AD detection engineering."
+
+socials:
+  - { label: "GitHub",   url: "https://github.com/evlion48/" }
+  - { label: "LinkedIn", url: "https://www.linkedin.com/in/mohammed-kawasmi-4059a9273/" }
+
+# ---------- platform labels used in writeup metadata ----------
+platforms:
+  htb: "Hack The Box"
+  thm: "TryHackMe"
+  vulnhub: "VulnHub"
+  pg: "Proving Grounds"

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="dark">
+
+<!-- GitHub Pages cannot send custom response headers, so the policy rides in
+     a meta tag. Note: frame-ancestors and report-to are ignored in meta form. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="canonical" href="{{canonical}}">
+<link rel="stylesheet" href="/assets/css/terminal.css">
+<link rel="stylesheet" href="/assets/css/code.css">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{site_title}} RSS" href="/rss.xml">
+
+<meta property="og:type" content="{{og_type}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:site_name" content="{{site_title}}">
+<meta name="twitter:card" content="summary">
+{{head_extra}}
+</head>
+<body class="{{body_class}}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="prompt-line" aria-hidden="true">
+      <!-- The prompt shows who and where, no command. Site.write still accepts
+           a cmd= argument if you ever want it back: just re-add {{cmd}} here. -->
+      <span class="prompt-user">{{handle}}@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">{{cwd}}</span><span class="prompt-sign">$</span>
+    </span>
+    <nav class="nav" aria-label="Main">
+{{nav}}
+    </nav>
+    <span class="nav-cta"><a class="btn btn-primary" href="/contact/">./contact</a></span>
+  </div>
+</header>
+
+<main id="main">
+{{body}}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <span>&copy; {{year}} {{handle}}</span>
+  </div>
+</footer>
+{{scripts}}
+</body>
+</html>

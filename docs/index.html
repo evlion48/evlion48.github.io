@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evlion48 | Infrastructure security: Active Directory and Azure/Entra</title>
+<meta name="description" content="evlion48: internal penetration tester focused on Active Directory and Azure/Entra. CTF writeups, machine walkthroughs, research and certifications.">
+<meta name="color-scheme" content="dark">
+
+<!-- GitHub Pages cannot send custom response headers, so the policy rides in
+     a meta tag. Note: frame-ancestors and report-to are ignored in meta form. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="canonical" href="https://mkawasmi.com/">
+<link rel="stylesheet" href="/assets/css/terminal.css">
+<link rel="stylesheet" href="/assets/css/code.css">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="evlion48 RSS" href="/rss.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="evlion48 | Infrastructure security: Active Directory and Azure/Entra">
+<meta property="og:description" content="evlion48: internal penetration tester focused on Active Directory and Azure/Entra. CTF writeups, machine walkthroughs, research and certifications.">
+<meta property="og:url" content="https://mkawasmi.com/">
+<meta property="og:site_name" content="evlion48">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="prompt-line" aria-hidden="true">
+      <!-- The prompt shows who and where, no command. Site.write still accepts
+           a cmd= argument if you ever want it back: just re-add ls here. -->
+      <span class="prompt-user">evlion48@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">~</span><span class="prompt-sign">$</span>
+    </span>
+    <nav class="nav" aria-label="Main">
+      <a href="/" aria-current="page">~/</a>
+      <a href="/blog/">~/blog</a>
+      <a href="/writeups/">~/writeups</a>
+      <a href="/notes/">~/notes</a>
+      <a href="/certs/">~/certs</a>
+      <a href="/recents/">~/recents</a>
+      <a href="/about/">~/about</a>
+    </nav>
+    <span class="nav-cta"><a class="btn btn-primary" href="/contact/">./contact</a></span>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap hero">
+  <div class="hero-term" data-typed-seq>
+    <div><span class="prompt-user">evlion48@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">~</span><span class="prompt-sign">$</span> <span class="out" data-type-text="whoami"></span><noscript>whoami</noscript></div>
+    <div class="out" data-type-text="evlion48" data-type-speed="55"></div>
+    <noscript><div class="out">evlion48</div></noscript>
+    <div><span class="prompt-user">evlion48@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">~</span><span class="prompt-sign">$</span> <span class="out" data-type-text="cat role.txt"></span><noscript>cat role.txt</noscript></div>
+    <div class="out" data-type-text="Infrastructure security: Active Directory and Azure/Entra"></div>
+    <noscript><div class="out">Infrastructure security: Active Directory and Azure/Entra</div></noscript>
+    <div><span class="prompt-user">evlion48@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">~</span><span class="prompt-sign">$</span> <span class="cursor" data-type-cursor aria-hidden="true"></span></div>
+  </div>
+
+  <p class="lede">Cybersecurity student at HTU, working offensive security. Mostly infrastructure, plus CTFs when there is time.</p>
+
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/contact/">./contact</a>
+    <a class="btn" href="/writeups/">cat writeups/</a>
+    <a class="btn" href="/resume.pdf" download="mohammed-kawasmi-cv.pdf">$ wget resume.pdf</a>
+  </div>
+</section><section class="wrap">
+  <div class="section-head"><h2>focus</h2><a class="more" href="/about/">./about --full &rarr;</a></div>
+  <div class="grid grid-2" style="margin-top:1.25rem"><div class="card"><h3><span class="accent">#</span> Active Directory</h3><p>Kerberoasting, AS-REP roasting, delegation abuse, ACL paths, ADCS misconfigurations, trust attacks, domain dominance and persistence.</p><div style="margin-top:.8rem"><span class="badges"><span class="badge badge-ad">kerberos</span><span class="badge badge-ad">bloodhound</span><span class="badge badge-ad">adcs</span><span class="badge badge-ad">dcsync</span></span></div></div><div class="card"><h3><span class="accent">#</span> Azure / Entra ID</h3><p>Tenant enumeration, consent and app registration abuse, managed identity pivots, hybrid identity attack paths between on-prem AD and the cloud.</p><div style="margin-top:.8rem"><span class="badges"><span class="badge badge-ad">entra</span><span class="badge badge-ad">graph api</span><span class="badge badge-ad">hybrid</span></span></div></div></div>
+</section><section class="wrap">
+  <div class="section-head"><h2>latest</h2><a class="more" href="/blog/">ls -lt ~/blog &rarr;</a></div>
+  <div style="margin-top:.5rem"><ul class="post-list"><li><a class="post-row" href="/recents/jeeny-hackathon-2nd-place/"><time datetime="2026-11-28">2026-11-28</time><span class="t">2nd Place at the Jeeny AI &amp; Mobility Hackathon</span><span class="badges"><span class="badge ">recent</span></span></a></li><li><a class="post-row" href="/recents/crte-exam-passed/"><time datetime="2026-11-27">2026-11-27</time><span class="t">Passed the CRTE exam</span><span class="badges"><span class="badge ">recent</span></span></a></li></ul></div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <span>&copy; 2026 evlion48</span>
+  </div>
+</footer>
+<script type="module" src="/assets/js/typed.js"></script>
+</body>
+</html>

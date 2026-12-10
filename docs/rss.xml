@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>evlion48</title>
+    <link>https://mkawasmi.com/</link>
+    <description>evlion48: internal penetration tester focused on Active Directory and Azure/Entra. CTF writeups, machine walkthroughs, research and certifications.</description>
+    <language>en</language>
+    <atom:link href="https://mkawasmi.com/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>CRTE Exam Review: An Honest Take from a CAPE Student</title>
+      <link>https://mkawasmi.com/blog/crte-exam-review/</link>
+      <guid isPermaLink="true">https://mkawasmi.com/blog/crte-exam-review/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Passed the CRTE without touching the official lab or course material, prepared entirely through HTB CAPE and Pro Labs. What the exam actually is, how it went, and whether it is worth your money.</description>
+    </item>
+  </channel>
+</rss>

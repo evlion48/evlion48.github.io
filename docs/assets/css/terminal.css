@@ -1,0 +1,784 @@
+/* ============================================================
+   evlion48 portfolio: terminal theme
+   Single source of truth for the visual system.
+   Everything is a CSS custom property so this file ports
+   straight into an Astro global stylesheet later.
+   ============================================================ */
+
+:root {
+  /* Surfaces: near-black, never pure #000 (pure black + bright
+     text causes halation and kills readability in long writeups) */
+  --bg:         #0a0e14;
+  --bg-soft:    #0f141c;
+  --bg-elev:    #131a24;
+  --border:     #1f2733;
+  --border-hi:  #2d3745;
+
+  /* Text: off-white body, dim for metadata. 
+     #c9d1d9 on #0a0e14 is ~11:1, well past WCAG AA 4.5:1 */
+  --text:       #c9d1d9;
+  --text-bright:#e6edf3;
+  --text-dim:   #8b949e;
+
+  /* One phosphor accent + one alert colour. No rainbow neon. */
+  --accent:     #39d353;
+  --accent-dim: #2ea043;
+  --accent-soft:#0f2a16;
+  --link:       #7ee787;
+  --alert:      #ff7b72;
+  --warn:       #ffb000;
+  --info:       #79c0ff;
+
+  /* Monospace for chrome/headings/code, sans for long prose.
+     System stacks only: no third-party font CDN, which keeps
+     the CSP strict and leaks no visitor data to Google. */
+  --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", "Fira Code",
+          Consolas, "DejaVu Sans Mono", monospace;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+
+  /* Rhythm */
+  --measure: 72ch;        /* prose line length, 70-80 chars */
+  --cert-thumb-h: 140px;  /* fixed height of every certificate thumbnail */
+  --wide: 1140px;         /* grids and tables */
+  --radius: 6px;
+  --gap: 1.25rem;
+  --speed: 160ms;
+}
+
+/* ---------- reset-ish ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  line-height: 1.7;
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 50% -15%, #101a24 0%, transparent 70%),
+    var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;   /* dvh tracks mobile browser chrome; vh is the fallback */
+  display: flex;
+  flex-direction: column;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+/* ---------- links ---------- */
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #06120a;
+  padding: 0.6rem 1rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+/* ---------- typography ---------- */
+h1, h2, h3, h4, nav, code, pre, kbd, .mono,
+.prompt, .badge, .meta, .tile-label, time {
+  font-family: var(--mono);
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem);
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  color: var(--text-bright);
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  color: var(--text-bright);
+  margin: 2.75rem 0 1rem;
+  letter-spacing: -0.3px;
+}
+h3 { font-size: 1.1rem; color: var(--text-bright); margin: 2rem 0 0.6rem; }
+p  { margin: 0 0 1.1rem; }
+
+.lede {
+  font-size: 1.15rem;
+  color: var(--text-bright);
+  max-width: var(--measure);
+}
+
+.dim { color: var(--text-dim); }
+.accent { color: var(--accent); }
+
+/* Section heading styled like a shell comment */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.section-head h2 { margin: 0; }
+.section-head .more { margin-left: auto; font-family: var(--mono); font-size: 0.85rem; }
+
+/* ---------- shell bits ---------- */
+.prompt { color: var(--accent); white-space: nowrap; }
+.prompt-user { color: var(--accent); }
+.prompt-path { color: var(--info); }
+.prompt-sign { color: var(--text-dim); }
+
+/* Blinking block cursor */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.1em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: blink 1.05s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- layout shell ---------- */
+.wrap {
+  width: 100%;
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.prose { max-width: var(--measure); }
+
+main { flex: 1 0 auto; padding-bottom: 4rem; }
+
+/* ---------- top nav: shell prompt ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10, 14, 20, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+.topbar .prompt-line {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.nav a {
+  color: var(--text-dim);
+  padding: 0.3rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+.nav a:hover, .nav a:focus-visible {
+  color: var(--text-bright);
+  background: var(--bg-elev);
+  text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  color: var(--accent);
+  border-color: var(--border-hi);
+  background: var(--bg-soft);
+}
+.nav-cta { margin-left: auto; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-hi);
+  background: var(--bg-elev);
+  color: var(--text-bright);
+  transition: border-color var(--speed), background var(--speed), transform var(--speed);
+}
+.btn:hover, .btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #06120a;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+  color: #06120a;
+}
+
+/* ---------- hero ---------- */
+.hero { padding-block: clamp(2.5rem, 7vw, 4.5rem) 1rem; }
+.hero-term {
+  font-family: var(--mono);
+  font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1rem);
+  line-height: 1.75;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  max-width: 62ch;
+  margin-bottom: 2rem;
+}
+.hero-term .out { color: var(--text); }
+.hero-term .k { color: var(--info); }
+.hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+/* Window chrome dots for terminal-framed panels */
+.term-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-elev);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+.term-chrome .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-hi); }
+.term-chrome .title { margin-left: 0.5rem; }
+
+/* ---------- cards / tiles ---------- */
+.grid { display: grid; gap: var(--gap); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.15rem;
+  transition: border-color var(--speed), transform var(--speed);
+}
+a.card:hover, a.card:focus-visible {
+  border-color: var(--accent-dim);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.card h3 { margin: 0.2rem 0 0.4rem; font-size: 1.02rem; }
+.card p { margin: 0; color: var(--text-dim); font-size: 0.95rem; }
+
+.tile-label {
+  font-size: 0.72rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tile-value {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  color: var(--text-bright);
+  margin: 0.35rem 0 0.25rem;
+}
+
+/* ---------- post list ---------- */
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post-list li { border-bottom: 1px solid var(--border); }
+.post-list li:last-child { border-bottom: 0; }
+.post-row {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0.25rem;
+  flex-wrap: wrap;
+}
+.post-row:hover { background: var(--bg-soft); text-decoration: none; }
+.post-row time { color: var(--text-dim); font-size: 0.82rem; min-width: 9ch; }
+.post-row .t { color: var(--text-bright); flex: 1 1 18ch; }
+.post-row:hover .t { color: var(--accent); }
+
+/* ---------- badges, styled like ls --color output ---------- */
+.badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.badge {
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  background: var(--bg-elev);
+  white-space: nowrap;
+}
+.badge-ad      { color: var(--info);   border-color: #1f3a5a; }
+.badge-crit    { color: var(--alert);  border-color: #5a2320; }
+.badge-ok      { color: var(--accent); border-color: #1d4428; }
+.badge-warn    { color: var(--warn);   border-color: #4a3400; }
+
+/* ---------- code ---------- */
+code {
+  font-size: 0.9em;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  color: var(--text-bright);
+}
+pre {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+pre code { background: none; border: 0; padding: 0; font-size: 0.875rem; }
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 1.5rem 2.5rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  background: var(--bg-soft);
+}
+.site-footer .foot-inner { display: flex; justify-content: center; }
+.site-footer a { color: var(--text-dim); }
+.site-footer a:hover { color: var(--accent); }
+.site-footer .sep { color: var(--border-hi); }
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cursor { animation: none; opacity: 1; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 620px) {
+  .topbar .prompt-line { display: none; }   /* nav needs the room on a phone */
+  .nav-cta { margin-left: 0; }
+  .hero-term { padding: 0.9rem; }
+}
+
+/* ============================================================
+   Components added for generated pages
+   ============================================================ */
+
+/* ---------- writeup info panel ---------- */
+.term-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  max-width: var(--measure);
+  margin: 1.5rem 0 2rem;
+  overflow: hidden;
+}
+.info-grid { padding: 0.5rem 0; }
+.info-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.4rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  align-items: baseline;
+}
+.info-row + .info-row { border-top: 1px dashed var(--border); }
+.info-k {
+  color: var(--text-dim);
+  min-width: 12ch;
+  text-transform: lowercase;
+}
+.info-k::after { content: ":"; color: var(--border-hi); }
+.info-v { color: var(--text-bright); }
+
+/* ---------- prose (rendered markdown) ---------- */
+.prose > :first-child { margin-top: 0; }
+.prose h2 { margin-top: 2.5rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; margin: 0 0 1.1rem; }
+.prose li { margin-bottom: 0.4rem; }
+.prose li::marker { color: var(--accent-dim); }
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent-dim);
+  color: var(--text-dim);
+}
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+.prose img {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 1.5rem 0;
+}
+.prose a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Admonition blocks: > [!NOTE] style callouts from the markdown extension */
+.admonition {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  padding: 0.9rem 1.1rem;
+  margin: 1.5rem 0;
+}
+.admonition-title {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--info);
+  margin: 0 0 0.4rem;
+}
+.admonition.warning { border-left-color: var(--warn); }
+.admonition.warning .admonition-title { color: var(--warn); }
+.admonition.danger { border-left-color: var(--alert); }
+.admonition.danger .admonition-title { color: var(--alert); }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.prose table { margin: 1.5rem 0; }
+th, td { text-align: left; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); }
+th {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--bg-elev);
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--bg-soft); }
+
+/* ---------- recents timeline ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 1px;
+  background: var(--border);
+}
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11ch 1fr;
+  gap: 1.25rem;
+  padding: 0 0 1.75rem 2rem;
+}
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.6rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.tl-date { font-family: var(--mono); font-size: 0.82rem; color: var(--text-dim); }
+.tl-body .prose p:last-child { margin-bottom: 0; }
+
+/* Title links to the entry's own page; keep it reading as a heading, not a
+   link, until hover. Underlining every timeline title would make the page
+   look like a link dump. */
+.tl-body h3 a { color: var(--text-bright); text-decoration: none; }
+.tl-body h3 a:hover,
+.tl-body h3 a:focus-visible { color: var(--accent); text-decoration: none; }
+
+.tl-teaser { font-size: 0.95rem; }
+.tl-body .btn-sm { margin-top: 0.7rem; }
+
+@media (max-width: 560px) {
+  .tl-item { grid-template-columns: 1fr; gap: 0.35rem; }
+}
+
+/* ---------- copy button on code blocks ---------- */
+.code-wrap { position: relative; }
+.copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--text-dim);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--speed), color var(--speed), border-color var(--speed);
+}
+.code-wrap:hover .copy-btn,
+.copy-btn:focus-visible { opacity: 1; }
+.copy-btn:hover { color: var(--accent); border-color: var(--accent-dim); }
+.copy-btn[data-copied="1"] { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- certification cards ---------- */
+/* Same grid and same .card sizing as the writeup cards, so the two pages feel
+   like one system. The only cert-specific parts are the image box and the
+   button pinned to the bottom. */
+/* auto-FILL, not auto-FIT.
+   auto-fit collapses empty tracks to zero, so with 1fr columns a single card
+   stretches across the whole row. auto-fill keeps the empty tracks, so one
+   cert renders at exactly one track width and new certs fill the row beside
+   it instead of resizing it.
+   320px floor gives 3 tracks in the 1076px content area, which works out to
+   345px per card: the identical width of the cards on /writeups/. */
+.cert-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+.cert-card { display: flex; flex-direction: column; }
+
+/* Fixed-height image box. object-fit: contain letterboxes whatever shape the
+   source is, so a square badge and an A4 landscape scan take up the SAME
+   space and the grid stays even. Tune with --cert-thumb-h. */
+.cert-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cert-thumb-h);
+  margin-bottom: 0.9rem;
+  padding: 0.45rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: border-color var(--speed);
+}
+.cert-thumb:hover,
+.cert-thumb:focus-visible { border-color: var(--accent); }
+
+.cert-img {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 0;
+  border-radius: 3px;
+  margin: 0;
+}
+
+.cert-meta { font-size: 0.82rem; margin: 0 0 0.6rem; }
+
+/* Pin verify to the bottom so every card's button lines up across the row. */
+.cert-card .btn-sm { margin-top: auto; align-self: flex-start; }
+.btn-sm {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+  margin-top: 1rem;
+}
+
+
+/* ---------- contact page: centred both ways ---------- */
+/* body is a flex column at min-height:100dvh with main at flex:1, so main
+   already fills the gap between the sticky nav and the footer. Turning that
+   main into a centred grid puts its single child dead centre on BOTH axes,
+   with no viewport arithmetic to go stale when the nav or footer changes.
+   main's default padding-bottom is zeroed here, otherwise it biases the
+   optical centre upward by half that padding. */
+body.page-contact main {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding-bottom: 0;
+}
+
+.contact-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  padding-block: 2rem;
+  width: 100%;
+}
+
+.contact-page h1 { margin: 0; }
+.contact-page .prose { max-width: 52ch; }
+.contact-page .prose:empty { display: none; }
+
+.contact-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+.contact-card .tile-value { font-size: 1.1rem; word-break: break-all; }
+
+.contact-links { width: 100%; max-width: 420px; }
+.contact-links .section-head { justify-content: center; }
+.contact-links .section-head h2 { font-size: 1rem; }
+/* Stack label above URL for EVERY row. Left to its own devices the row is a
+   horizontal flex line that only wraps when the URL is long, so LinkedIn
+   stacked and GitHub stayed inline. Forcing a column makes them identical
+   regardless of how long the link happens to be. */
+.contact-links .post-row {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding-block: 0.7rem;
+}
+.contact-links .post-row .t { flex: 0 0 auto; }
+.contact-links .post-row span:last-child { word-break: break-all; }
+
+
+/* ---------- photo row inside a post ---------- */
+/* Equal-height row so portrait and landscape shots sit level. object-fit:
+   cover crops to fill the box rather than letterboxing, which keeps a group
+   photo looking like a photo instead of a stamp floating in grey. */
+.photo-row {
+  display: grid;
+  /* Two equal columns, fixed. auto-fit with a minmax floor would drop to one
+     column the moment the container got tight, which is exactly the stacking
+     we are trying to avoid. The media query below handles real phones. */
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  /* Narrower than the text column, with auto side margins, so the pair sits
+     centred under the post instead of hugging the left edge. The bottom
+     margin keeps it clear of the "cd .." footer button. */
+  width: min(100%, 560px);
+  margin: 2rem auto 3rem;
+}
+.photo-row a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: zoom-in;
+  transition: border-color var(--speed);
+}
+.photo-row a:hover,
+.photo-row a:focus-visible { border-color: var(--accent); }
+.photo-row img {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  object-position: center;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 480px) {
+  .photo-row { grid-template-columns: 1fr; }
+  .photo-row img { height: 300px; }
+}
+
+
+/* ---------- post reading column ---------- */
+/* Every block on a post page shares one column that is CENTRED in the page
+   wrapper, instead of each block being max-width and pinned left. That makes
+   the article sit in the middle of the screen, and anything inside it with
+   auto side margins (a photo row, for example) is then genuinely centred on
+   the page rather than on a left-hand column. */
+.post-col {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.post .term-panel { margin-inline: auto; }
+.post-foot {
+  margin-top: 3rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+/* ---------- empty / coming soon state ---------- */
+.empty-state {
+  border: 1px dashed var(--border-hi);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  margin-top: 2rem;
+}
+.es-title {
+  font-size: 1.15rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin: 0;
+}
+.es-note {
+  max-width: 46ch;
+  margin: 0.75rem auto 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- notes ---------- */
+.note-card { display: flex; flex-direction: column; }
+.note-halves { margin-top: auto; padding-top: 0.9rem; }
+
+/* Jump bar between the two halves of a note. */
+.note-jump {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem auto 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Give the two halves distinct visual weight: Theory reads as prose,
+   Commands reads as a reference list you scan rather than read. */
+.notes-body h2 {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.notes-body h2#commands + p { color: var(--text-dim); }
+.notes-body h3 { color: var(--accent); font-size: 1rem; }
+
+
+/* Visually hidden, still read by screen readers and parsed by crawlers.
+   clip-path plus a 1px box is the modern, reliable recipe: display:none or
+   visibility:hidden would remove it from the accessibility tree entirely. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

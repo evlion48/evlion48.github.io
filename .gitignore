@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Obsidian workspace state, if you open content/ as a vault
+.obsidian/
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# NOTE: docs/ is NOT ignored. It is the built site and GitHub Pages
+# serves it directly, so it must be committed.
+
+# Internal planning doc, not portfolio content
+Plan.md
