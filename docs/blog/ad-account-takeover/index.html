@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AD Account Takeover: Three Ways In Without the Password | evlion48</title>
+<meta name="description" content="Force Change Password, Targeted Kerberoasting and Shadow Credentials compared: what each one writes, what it costs you in noise, and the order I actually use them in.">
+<meta name="color-scheme" content="dark">
+
+<!-- GitHub Pages cannot send custom response headers, so the policy rides in
+     a meta tag. Note: frame-ancestors and report-to are ignored in meta form. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="canonical" href="https://mkawasmi.com/blog/ad-account-takeover/">
+<link rel="stylesheet" href="/assets/css/terminal.css">
+<link rel="stylesheet" href="/assets/css/code.css">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="evlion48 RSS" href="/rss.xml">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="AD Account Takeover: Three Ways In Without the Password | evlion48">
+<meta property="og:description" content="Force Change Password, Targeted Kerberoasting and Shadow Credentials compared: what each one writes, what it costs you in noise, and the order I actually use them in.">
+<meta property="og:url" content="https://mkawasmi.com/blog/ad-account-takeover/">
+<meta property="og:site_name" content="evlion48">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="prompt-line" aria-hidden="true">
+      <!-- The prompt shows who and where, no command. Site.write still accepts
+           a cmd= argument if you ever want it back: just re-add cat ad-account-takeover.md here. -->
+      <span class="prompt-user">evlion48@portfolio</span><span class="prompt-sign">:</span><span class="prompt-path">~/blog</span><span class="prompt-sign">$</span>
+    </span>
+    <nav class="nav" aria-label="Main">
+      <a href="/">~/</a>
+      <a href="/blog/" aria-current="page">~/blog</a>
+      <a href="/writeups/">~/writeups</a>
+      <a href="/notes/">~/notes</a>
+      <a href="/certs/">~/certs</a>
+      <a href="/recents/">~/recents</a>
+      <a href="/about/">~/about</a>
+    </nav>
+    <span class="nav-cta"><a class="btn btn-primary" href="/contact/">./contact</a></span>
+  </div>
+</header>
+
+<main id="main">
+<article class="wrap post" style="padding-top:2.5rem">
+  <header class="post-col">
+    <h1>AD Account Takeover: Three Ways In Without the Password<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="meta dim" style="font-size:.85rem">
+      <time datetime="2026-12-13">2026-12-13</time> &middot; <span class="badges"><span class="badge ">active-directory</span><span class="badge ">acl-abuse</span><span class="badge ">kerberos</span><span class="badge ">shadow-credentials</span><span class="badge ">kerberoasting</span></span>
+    </p>
+  </header>
+  
+  <div class="prose post-col"><p>In Active Directory you usually do not need an account's password to take it
+over. You just need the right rights on its object.</p>
+<p>Misconfigured ACLs are everywhere in real environments: helpdesk groups that
+can reset every user's password, service accounts with <code>GenericAll</code> over half
+an OU, old delegations nobody remembers granting. BloodHound surfaces these as
+edges like <code>GenericAll</code>, <code>GenericWrite</code>, <code>ForceChangePassword</code>, <code>WriteSPN</code> and
+<code>AddKeyCredentialLink</code>.</p>
+<p>Every one of those edges means the same thing: you can write to some attribute
+on the target object. <strong>Which attribute you can write decides which takeover
+technique is available to you.</strong> This post covers the three most common ones
+and how they compare in practice.</p>
+<h2 id="the-three-techniques-at-a-glance">The three techniques at a glance</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Force Change Password</th>
+<th>Targeted Kerberoasting</th>
+<th>Shadow Credentials</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Attribute written</strong></td>
+<td>the password itself</td>
+<td><code>servicePrincipalName</code></td>
+<td><code>msDS-KeyCredentialLink</code></td>
+</tr>
+<tr>
+<td><strong>Rights needed</strong></td>
+<td><code>User-Force-Change-Password</code> or <code>GenericAll</code></td>
+<td><code>WriteSPN</code>, <code>GenericWrite</code> or <code>GenericAll</code></td>
+<td><code>AddKeyCredentialLink</code>, <code>GenericWrite</code> or <code>GenericAll</code></td>
+</tr>
+<tr>
+<td><strong>Changes the real password?</strong></td>
+<td><strong>Yes</strong></td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Depends on password strength?</strong></td>
+<td>No</td>
+<td><strong>Yes</strong>, it has to crack</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>What you get</strong></td>
+<td>the account, with a password you chose</td>
+<td>the cleartext password, if it cracks</td>
+<td>a TGT and the NT hash</td>
+</tr>
+<tr>
+<td><strong>Noise</strong></td>
+<td>Loudest</td>
+<td>Moderate</td>
+<td>Quietest</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-order-i-use-them-in">The order I use them in</h2>
+<ol>
+<li><strong>Shadow Credentials</strong></li>
+<li><strong>Targeted Kerberoasting</strong></li>
+<li><strong>Force Change Password</strong></li>
+</ol>
+<p>Changing a user's password without knowing the original is the last thing I go
+for, unless I have explicit authorisation to do it. It is the only one of the
+three that breaks something for a real person, and that matters more than
+convenience.</p>
+<h2 id="force-change-password">Force Change Password</h2>
+<p>The blunt one. With the <code>User-Force-Change-Password</code> extended right, or
+<code>GenericAll</code>, you set a new password without knowing the old one.</p>
+<p><strong>Linux</strong></p>
+<div class="codehilite"><pre><span></span><code>bloodyAD<span class="w"> </span>--host<span class="w"> </span>&lt;DC_IP&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;DOMAIN&gt;<span class="w"> </span>-u<span class="w"> </span><span class="s1">&#39;&lt;USER&gt;&#39;</span><span class="w"> </span>-p<span class="w"> </span><span class="s1">&#39;&lt;PASSWORD_OR_HASH&gt;&#39;</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>password<span class="w"> </span><span class="s1">&#39;&lt;TARGET_USER&gt;&#39;</span><span class="w"> </span><span class="s1">&#39;&lt;NEW_PASSWORD&gt;&#39;</span>
+</code></pre></div>
+
+<p><strong>Windows, with PowerView</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nb">Set-DomainUserPassword</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">TARGET_USER</span><span class="p">&gt;</span> <span class="n">-AccountPassword</span> <span class="p">$((</span><span class="nb">ConvertTo-SecureString</span> <span class="s1">&#39;&lt;NEW_PASSWORD&gt;&#39;</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">))</span> <span class="n">-Verbose</span>
+</code></pre></div>
+
+<h2 id="targeted-kerberoasting">Targeted Kerberoasting</h2>
+<p>This is a normal Kerberoasting attack with one extra step at the front.</p>
+<p>Ordinarily you request a TGS for a service account and crack the portion
+encrypted with that account's key offline. The catch is that you can only do
+that for accounts that <strong>have</strong> an SPN. Targeted Kerberoasting removes the
+catch: if you have write access to a target's <code>servicePrincipalName</code>, you write
+an SPN onto an account that never had one, request the ticket, then clear the
+SPN again.</p>
+<p>It only works if the password is weak enough to crack, which is why it sits in
+the middle of my list rather than the top.</p>
+<p>One command handles the whole cycle: add the SPN, request the TGS, clear the
+SPN.</p>
+<div class="codehilite"><pre><span></span><code>targetedKerberoast.py<span class="w"> </span>-vv<span class="w"> </span>-d<span class="w"> </span>&lt;DOMAIN&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;USER&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;PASSWORD&gt;<span class="w"> </span>--request-user<span class="w"> </span>&lt;TARGET_USER&gt;<span class="w"> </span>--dc-ip<span class="w"> </span>&lt;DC_IP&gt;
+</code></pre></div>
+
+<p>Then crack it offline.</p>
+<div class="codehilite"><pre><span></span><code>hashcat<span class="w"> </span>-m<span class="w"> </span><span class="m">13100</span><span class="w"> </span>&lt;HASH_FILE&gt;<span class="w"> </span>&lt;WORDLIST&gt;
+</code></pre></div>
+
+<h2 id="shadow-credentials">Shadow Credentials</h2>
+<p>Write access to <code>msDS-KeyCredentialLink</code> lets you add <strong>your own public key</strong>
+to the target account. No CA, no certificate chain: the DC trusts the key
+purely because it is stored on that account's object. You then authenticate
+with PKINIT, and the DC issues a TGT for the target.</p>
+<p>The password never changes, and with a U2U request you also recover the
+account's NT hash for Pass-the-Hash.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">.\</span><span class="n">Whisker</span><span class="p">.</span><span class="n">exe</span> <span class="n">add</span> <span class="p">/</span><span class="n">target</span><span class="p">:&lt;</span><span class="n">TARGET</span><span class="p">&gt;</span>
+<span class="p">.\</span><span class="n">Rubeus</span><span class="p">.</span><span class="n">exe</span> <span class="n">asktgt</span> <span class="p">/</span><span class="n">user</span><span class="p">:&lt;</span><span class="n">TARGET</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">certificate</span><span class="p">:&lt;</span><span class="n">BASE64_PFX</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">password</span><span class="p">:</span><span class="s2">&quot;&lt;PFX_PASSWORD&gt;&quot;</span> <span class="p">/</span><span class="n">domain</span><span class="p">:&lt;</span><span class="n">DOMAIN</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">dc</span><span class="p">:&lt;</span><span class="n">DC_FQDN</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">getcredentials</span> <span class="p">/</span><span class="n">nowrap</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>certipy-ad<span class="w"> </span>shadow<span class="w"> </span>auto<span class="w"> </span>-u<span class="w"> </span><span class="s1">&#39;&lt;USER&gt;@&lt;DOMAIN&gt;&#39;</span><span class="w"> </span>-p<span class="w"> </span><span class="s1">&#39;&lt;PASSWORD&gt;&#39;</span><span class="w"> </span>-account<span class="w"> </span><span class="s1">&#39;&lt;TARGET&gt;&#39;</span><span class="w"> </span>-dc-ip<span class="w"> </span><span class="s1">&#39;&lt;DC_IP&gt;&#39;</span>
+</code></pre></div>
+
+<p>Full write-up of the mechanism, including why PKINIT key trust works without a
+CA and how the U2U trick recovers the hash, is in my notes:
+<a href="/notes/shadow-credentials/">Shadow Credentials</a>.</p>
+<h2 id="noise-and-detection">Noise and detection</h2>
+<p><strong>Force Change Password is the loudest.</strong> Windows writes event <strong>4724</strong> every
+time an account attempts to reset another account's password, and many SOCs
+alert on resets of sensitive accounts. The bigger problem is operational: the
+real user's password stops working, they call the helpdesk, and now there is a
+human investigating you.</p>
+<p><strong>Targeted Kerberoasting is quieter.</strong> Modifying the SPN produces a <strong>5136</strong>
+directory change event, but only if a SACL audits that attribute. The ticket
+request shows up as <strong>4769</strong>. Defenders typically monitor for anomalous TGS
+requests with RC4 encryption (<code>etype 0x17</code>). Requesting one ticket for one
+account blends in far better than bulk roasting, but RC4 in an AES-only domain
+still stands out.</p>
+<p><strong>Shadow Credentials is also low noise, if attribute auditing is off.</strong> When
+defenders do audit it, it becomes a high-fidelity signal: Elastic ships a
+prebuilt rule that alerts on 5136 events for modification of the
+<code>msDS-KeyCredentialLink</code> attribute on a computer or user object. After that, a
+PKINIT-based <strong>4768</strong> for an account that has never used certificates is
+another clear indicator.</p>
+<p>The pattern worth remembering: the techniques that avoid touching the
+password are quieter by default, but they are quiet only because most
+environments are not auditing the attributes they write to. Turn on auditing
+for <code>msDS-KeyCredentialLink</code> and <code>servicePrincipalName</code> and the ranking
+inverts.</p></div>
+  <footer class="post-col post-foot">
+    <a class="btn" href="/blog/">cd ..</a>
+  </footer>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <span>&copy; 2026 evlion48</span>
+  </div>
+</footer>
+<script type="module" src="/assets/js/copy.js"></script>
+</body>
+</html>

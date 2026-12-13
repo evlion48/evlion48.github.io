@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://mkawasmi.com/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AD Account Takeover: Three Ways In Without the Password</title>
+      <link>https://mkawasmi.com/blog/ad-account-takeover/</link>
+      <guid isPermaLink="true">https://mkawasmi.com/blog/ad-account-takeover/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Force Change Password, Targeted Kerberoasting and Shadow Credentials compared: what each one writes, what it costs you in noise, and the order I actually use them in.</description>
+    </item>
+    <item>
       <title>CRTE Exam Review: An Honest Take from a CAPE Student</title>
       <link>https://mkawasmi.com/blog/crte-exam-review/</link>
       <guid isPermaLink="true">https://mkawasmi.com/blog/crte-exam-review/</guid>
